@@ -264,13 +264,13 @@ command = "herdr-plugin-quota.open"
 description = "open agent quota popup"
 
 [[keys.command]]
-key = "prefix+Q"
+key = "prefix+shift+q"
 type = "plugin_action"
 command = "herdr-plugin-quota.split"
 description = "toggle agent quota split pane"`)
 	fmt.Println()
 	fmt.Println("Or in Nix Home Manager (settings.keys.command):")
 	fmt.Println(`  { key = "prefix+q"; type = "plugin_action"; command = "herdr-plugin-quota.open"; description = "open agent quota popup"; }
-  { key = "prefix+Q"; type = "plugin_action"; command = "herdr-plugin-quota.split"; description = "toggle agent quota split pane"; }`)
+  { key = "prefix+shift+q"; type = "plugin_action"; command = "herdr-plugin-quota.split"; description = "toggle agent quota split pane"; }`)
 	return nil
 }

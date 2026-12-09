@@ -36,7 +36,7 @@ command = "herdr-plugin-quota.open"
 description = "open agent quota popup"
 
 [[keys.command]]
-key = "prefix+Q"
+key = "prefix+shift+q"
 type = "plugin_action"
 command = "herdr-plugin-quota.split"
 description = "toggle agent quota split pane"
