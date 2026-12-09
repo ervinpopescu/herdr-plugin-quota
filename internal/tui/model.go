@@ -574,11 +574,11 @@ func (m Model) renderFull(provs []state.ProviderQuota) string {
 			b.WriteString(fmt.Sprintf("%s%s%s  %s %s  %s\n", pointer, name, badgeStr, pctStr, bar, styleMuted.Render(meta)))
 		} else {
 			pb := row.pane
-			paneLine := fmt.Sprintf("    └─ %s (%s:%s)", pb.PaneID, pb.Agent, pb.Status)
+			paneLine := fmt.Sprintf("    └─ %s (%s:%s)", pb.DisplayLabel(), pb.Agent, pb.Status)
 			if pb.ModelID != "" {
 				paneLine += " " + pb.ModelID
 			}
-			if pb.Title != "" {
+			if pb.Title != "" && pb.Title != pb.TabLabel && pb.Title != pb.DisplayLabel() {
 				paneLine += " · " + pb.Title
 			}
 			if sel {

@@ -81,17 +81,45 @@ type RunwayInfo struct {
 }
 
 type PaneBinding struct {
-	PaneID      string `json:"pane_id"`
-	WorkspaceID string `json:"workspace_id"`
-	TabID       string `json:"tab_id"`
-	Agent       string `json:"agent"`
-	Status      string `json:"status"`
-	Title       string `json:"title,omitempty"`
-	CWD         string `json:"cwd,omitempty"`
-	Provider    string `json:"provider,omitempty"`
-	Scope       string `json:"scope,omitempty"`
-	ModelID     string `json:"model_id,omitempty"`
-	Focused     bool   `json:"focused,omitempty"`
+	PaneID        string `json:"pane_id"`
+	WorkspaceID   string `json:"workspace_id"`
+	WorkspaceName string `json:"workspace_name,omitempty"`
+	TabID         string `json:"tab_id"`
+	TabLabel      string `json:"tab_label,omitempty"`
+	PaneName      string `json:"pane_name,omitempty"`
+	Agent         string `json:"agent"`
+	Status        string `json:"status"`
+	Title         string `json:"title,omitempty"`
+	CWD           string `json:"cwd,omitempty"`
+	Provider      string `json:"provider,omitempty"`
+	Scope         string `json:"scope,omitempty"`
+	ModelID       string `json:"model_id,omitempty"`
+	Focused       bool   `json:"focused,omitempty"`
+}
+
+// DisplayLabel formats a human-readable "<workspace label>/<pane name>" identifier for toasts and UI.
+func (p PaneBinding) DisplayLabel() string {
+	ws := p.WorkspaceName
+	if ws == "" {
+		ws = p.WorkspaceID
+	}
+	pane := p.PaneName
+	if pane == "" {
+		pane = p.TabLabel
+	}
+	if pane == "" {
+		pane = p.Title
+	}
+	if pane == "" {
+		pane = p.PaneID
+	}
+	if ws != "" && pane != "" && ws != pane {
+		return ws + "/" + pane
+	}
+	if pane != "" {
+		return pane
+	}
+	return p.PaneID
 }
 
 type TriggerBanner struct {

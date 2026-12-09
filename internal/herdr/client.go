@@ -141,6 +141,7 @@ type SessionSnapshot struct {
 
 type Workspace struct {
 	WorkspaceID string `json:"workspace_id"`
+	Label       string `json:"label"`
 	Name        string `json:"name"`
 	Focused     bool   `json:"focused"`
 }
@@ -171,6 +172,8 @@ type PaneInfo struct {
 	CWD                   string        `json:"cwd"`
 	ForegroundCWD         string        `json:"foreground_cwd"`
 	Agent                 string        `json:"agent"`
+	Label                 string        `json:"label,omitempty"`
+	Name                  string        `json:"name,omitempty"`
 	TerminalTitle         string        `json:"terminal_title"`
 	TerminalTitleStripped string        `json:"terminal_title_stripped"`
 	AgentStatus           string        `json:"agent_status"`

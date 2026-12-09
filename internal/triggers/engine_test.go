@@ -209,3 +209,39 @@ func TestInactiveProvidersIgnoredSnoozeSplitDowngradeAndCooldown(t *testing.T) {
 		t.Fatalf("expected depletion to bypass cooldown once, got %+v", acts)
 	}
 }
+
+func TestToastUsesWorkspaceLabelAndPaneName(t *testing.T) {
+	cfg := config.Default().Triggers
+	as := state.NewAlertState()
+	ectx := EvalContext{
+		Now:             time.Now(),
+		ActiveProviders: map[string]bool{"claude": true},
+		ActivePanes: []state.PaneBinding{
+			{
+				PaneID:        "w6:pY",
+				WorkspaceID:   "w6",
+				WorkspaceName: "dots",
+				TabID:         "w6:tV",
+				TabLabel:      "herdr plugins",
+				Provider:      "claude",
+			},
+			{
+				PaneID:        "w4:pH",
+				WorkspaceID:   "w4",
+				WorkspaceName: "shh",
+				PaneName:      "reviewer",
+				TabLabel:      "steal",
+				Provider:      "claude",
+			},
+		},
+	}
+
+	acts := Evaluate(cfg, []state.ProviderQuota{makeProvider("claude", 24, "R1")}, as, ectx)
+	if len(acts) != 1 || acts[0].Kind != ActionToast {
+		t.Fatalf("expected 1 toast, got %+v", acts)
+	}
+	want := "panes: dots/herdr plugins, shh/reviewer"
+	if acts[0].Body != want {
+		t.Fatalf("expected toast body %q, got %q", want, acts[0].Body)
+	}
+}

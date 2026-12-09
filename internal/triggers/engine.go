@@ -436,7 +436,8 @@ func primaryResetAnchor(pq state.ProviderQuota) string {
 }
 
 func affectedPaneIDs(panes []state.PaneBinding, provider, scope string) []string {
-	var ids []string
+	var labels []string
+	seen := make(map[string]bool)
 	for _, p := range panes {
 		if p.Provider != provider {
 			continue
@@ -444,9 +445,13 @@ func affectedPaneIDs(panes []state.PaneBinding, provider, scope string) []string
 		if scope != "" && scope != "all_models" && p.Scope != "" && p.Scope != scope {
 			continue
 		}
-		ids = append(ids, p.PaneID)
+		label := p.DisplayLabel()
+		if label != "" && !seen[label] {
+			seen[label] = true
+			labels = append(labels, label)
+		}
 	}
-	return ids
+	return labels
 }
 
 func scopeDisplay(scope string) string {

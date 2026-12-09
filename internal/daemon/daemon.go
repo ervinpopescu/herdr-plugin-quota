@@ -401,6 +401,23 @@ func (d *Daemon) reconcilePanes(ctx context.Context) ([]state.PaneBinding, strin
 		return nil, "", err
 	}
 
+	wsLabelByID := make(map[string]string, len(ss.Workspaces))
+	for _, w := range ss.Workspaces {
+		label := w.Label
+		if label == "" {
+			label = w.Name
+		}
+		if label != "" {
+			wsLabelByID[w.WorkspaceID] = label
+		}
+	}
+	tabLabelByID := make(map[string]string, len(ss.Tabs))
+	for _, t := range ss.Tabs {
+		if t.Label != "" {
+			tabLabelByID[t.TabID] = t.Label
+		}
+	}
+
 	bindings := make([]state.PaneBinding, 0, len(ss.Panes))
 	newStatus := make(map[string]string)
 	now := d.now()
@@ -420,18 +437,25 @@ func (d *Daemon) reconcilePanes(ctx context.Context) ([]state.PaneBinding, strin
 		if title == "" {
 			title = p.TerminalTitle
 		}
+		paneName := p.Label
+		if paneName == "" {
+			paneName = p.Name
+		}
 		bindings = append(bindings, state.PaneBinding{
-			PaneID:      p.PaneID,
-			WorkspaceID: p.WorkspaceID,
-			TabID:       p.TabID,
-			Agent:       p.Agent,
-			Status:      p.AgentStatus,
-			Title:       title,
-			CWD:         p.CWD,
-			Provider:    prov,
-			Scope:       scope,
-			ModelID:     modelID,
-			Focused:     p.Focused,
+			PaneID:        p.PaneID,
+			WorkspaceID:   p.WorkspaceID,
+			WorkspaceName: wsLabelByID[p.WorkspaceID],
+			TabID:         p.TabID,
+			TabLabel:      tabLabelByID[p.TabID],
+			PaneName:      paneName,
+			Agent:         p.Agent,
+			Status:        p.AgentStatus,
+			Title:         title,
+			CWD:           p.CWD,
+			Provider:      prov,
+			Scope:         scope,
+			ModelID:       modelID,
+			Focused:       p.Focused,
 		})
 	}
 
