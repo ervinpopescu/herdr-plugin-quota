@@ -1,0 +1,54 @@
+id = "herdr-plugin-quota"
+name = "Agent Quota"
+version = "0.1.0"
+min_herdr_version = "0.9.0"
+description = "Live AI coding agent quota popup, docked split, and tiered alerts"
+platforms = ["macos", "linux"]
+
+[[build]]
+command = ["sh", "scripts/build.sh"]
+
+[[startup]]
+command = ["bin/herdr-plugin-quota", "daemon", "--detach"]
+
+[[events]]
+on = "pane.agent_detected"
+command = ["bin/herdr-plugin-quota", "daemon", "--ensure"]
+
+[[actions]]
+id = "open"
+title = "Open quota popup"
+contexts = ["workspace", "pane"]
+command = ["bin/herdr-plugin-quota", "open"]
+
+[[actions]]
+id = "split"
+title = "Toggle quota split pane"
+contexts = ["workspace", "pane"]
+command = ["bin/herdr-plugin-quota", "split"]
+
+[[actions]]
+id = "refresh"
+title = "Refresh quota now"
+contexts = ["workspace", "pane"]
+command = ["bin/herdr-plugin-quota", "refresh"]
+
+[[actions]]
+id = "setup"
+title = "Initialize quota plugin config"
+contexts = ["workspace", "pane"]
+command = ["bin/herdr-plugin-quota", "setup"]
+
+[[panes]]
+id = "popup"
+title = "Agent Quota"
+placement = "popup"
+width = "82%"
+height = "78%"
+command = ["bin/herdr-plugin-quota", "ui", "--mode", "popup"]
+
+[[panes]]
+id = "split"
+title = "Agent Quota"
+placement = "split"
+command = ["bin/herdr-plugin-quota", "ui", "--mode", "split"]
