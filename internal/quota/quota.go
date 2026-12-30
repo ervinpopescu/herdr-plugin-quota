@@ -71,12 +71,19 @@ type rawSelection struct {
 	SpendPriority *float64 `json:"spendPriority"`
 }
 
+// ErrMissingCommand reports that neither quota-axi nor npx can be found on PATH.
+var ErrMissingCommand = errors.New("missing prerequisite: neither quota-axi nor npx found in PATH; install quota-axi (npm i -g quota-axi), put Node 22.19+ npx on PATH, or set quota_axi_cmd in config.toml")
+
 // ResolveCommand finds the quota-axi binary: config override -> PATH -> npx -y quota-axi.
 func ResolveCommand(configCmd string) (string, []string, error) {
 	if trimmed := strings.TrimSpace(configCmd); trimmed != "" {
 		fields := strings.Fields(trimmed)
 		if len(fields) > 0 {
-			return fields[0], fields[1:], nil
+			p, err := exec.LookPath(fields[0])
+			if err != nil {
+				return "", nil, fmt.Errorf("missing prerequisite: quota_axi_cmd %q not found: %w", fields[0], err)
+			}
+			return p, fields[1:], nil
 		}
 	}
 	if p, err := exec.LookPath("quota-axi"); err == nil {
@@ -85,7 +92,7 @@ func ResolveCommand(configCmd string) (string, []string, error) {
 	if p, err := exec.LookPath("npx"); err == nil {
 		return p, []string{"-y", "quota-axi"}, nil
 	}
-	return "", nil, errors.New("neither quota-axi nor npx found in PATH")
+	return "", nil, ErrMissingCommand
 }
 
 // Fetch executes quota-axi --json without keychain prompts and decodes schema v5.
