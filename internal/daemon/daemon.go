@@ -289,9 +289,15 @@ func (d *Daemon) Refresh(ctx context.Context, force bool) error {
 	d.mu.Lock()
 	prevProviders := d.snapshot.Providers
 	prevBanner := d.snapshot.TriggerBanner
+	prevRefreshedAt := d.snapshot.RefreshedAt
 	turnEnd := d.pendingTurnEnd
 	d.pendingTurnEnd = nil
 	d.mu.Unlock()
+
+	if fetchErr != nil && len(nextProviders) == 0 && len(prevProviders) == 0 {
+		// Avoid creating an empty snapshot.json when no data exists yet.
+		return fetchErr
+	}
 
 	var merged []state.ProviderQuota
 	if fetchErr != nil && len(nextProviders) == 0 {
@@ -337,9 +343,13 @@ func (d *Daemon) Refresh(ctx context.Context, force bool) error {
 	}
 
 	now := d.now()
+	refreshedAt := now
+	if fetchErr != nil && len(nextProviders) == 0 && !prevRefreshedAt.IsZero() {
+		refreshedAt = prevRefreshedAt
+	}
 	snap := state.Snapshot{
 		GeneratedAt:     now,
-		RefreshedAt:     now,
+		RefreshedAt:     refreshedAt,
 		Providers:       merged,
 		ActivePanes:     panes,
 		ActiveProviders: activeList,

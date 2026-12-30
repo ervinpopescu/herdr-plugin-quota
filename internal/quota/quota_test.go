@@ -1,6 +1,10 @@
 package quota
 
 import (
+	"errors"
+	"os"
+	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/ervinpopescu/herdr-plugin-quota/internal/state"
@@ -140,5 +144,32 @@ func TestMergePreservingLastGood(t *testing.T) {
 	}
 	if merged[1].Provider != "codex" || !merged[1].Stale {
 		t.Fatalf("expected omitted codex preserved as stale, got %+v", merged[1])
+	}
+}
+
+func TestResolveCommandMissingPrerequisite(t *testing.T) {
+	t.Setenv("PATH", "")
+
+	if _, _, err := ResolveCommand(""); !errors.Is(err, ErrMissingCommand) {
+		t.Fatalf("expected ErrMissingCommand, got %v", err)
+	} else if !strings.Contains(err.Error(), "quota-axi") || !strings.Contains(err.Error(), "npx") || !strings.Contains(err.Error(), "quota_axi_cmd") {
+		t.Fatalf("error missing actionable guidance: %v", err)
+	}
+
+	missingPath := filepath.Join(t.TempDir(), "no-such-quota-axi")
+	if _, _, err := ResolveCommand(missingPath); err == nil || !strings.Contains(err.Error(), "quota_axi_cmd") {
+		t.Fatalf("expected missing quota_axi_cmd error, got %v", err)
+	}
+
+	exe := filepath.Join(t.TempDir(), "quota-axi")
+	if err := os.WriteFile(exe, []byte("#!/bin/sh\n"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	bin, args, err := ResolveCommand(exe + " --flag")
+	if err != nil {
+		t.Fatalf("unexpected error for explicit quota_axi_cmd: %v", err)
+	}
+	if bin != exe || len(args) != 1 || args[0] != "--flag" {
+		t.Fatalf("got (%q, %v), want (%q, [--flag])", bin, args, exe)
 	}
 }

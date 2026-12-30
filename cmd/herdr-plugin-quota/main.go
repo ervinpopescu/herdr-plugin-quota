@@ -237,9 +237,9 @@ func runSetup() error {
 
 	cfg, _ := config.Load(cfgPath)
 	bin, args, err := quota.ResolveCommand(cfg.QuotaAxiCmd)
+	var missingErr error
 	if err != nil {
-		fmt.Printf("Warning: %v\n", err)
-		fmt.Println("Install quota-axi (npm i -g quota-axi) or ensure Node 22.19+ npx is on PATH.")
+		missingErr = fmt.Errorf("%w (config: %s)", err, cfgPath)
 	} else {
 		fmt.Printf("Detected quota-axi command: %s %v\n", bin, args)
 		ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
@@ -272,5 +272,5 @@ description = "toggle agent quota split pane"`)
 	fmt.Println("Or in Nix Home Manager (settings.keys.command):")
 	fmt.Println(`  { key = "prefix+q"; type = "plugin_action"; command = "herdr-plugin-quota.open"; description = "open agent quota popup"; }
   { key = "prefix+shift+q"; type = "plugin_action"; command = "herdr-plugin-quota.split"; description = "toggle agent quota split pane"; }`)
-	return nil
+	return missingErr
 }
