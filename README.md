@@ -11,10 +11,27 @@ Live AI coding agent quota popup, docked split pane, and tiered alerting plugin 
   - Tier 2 (focus-safe auto-popup): critical (`<= 5%`), depleted (`0%` / `exhausted_now` / Google API 429), and turn-end catch, with hysteresis, cooldown, snooze, split-visible downgrade, `ui_busy` toast fallback, and 400ms input-ignore grace window.
 - **Declarative config hygiene**: Never edits `~/.config/herdr/config.toml` (compatible with read-only Nix Home Manager symlinks).
 
+## Prerequisites
+
+`quota-axi` is an external runtime prerequisite and is not bundled in the Nix package. Provide one of:
+
+- `quota-axi` on `PATH` (for example `npm i -g quota-axi`)
+- Node 22.19+ `npx` on `PATH` (fallback runs `npx -y quota-axi`)
+- `quota_axi_cmd` set to an executable path and optional arguments in `config.toml` (`$HERDR_PLUGIN_CONFIG_DIR/config.toml` or `~/.config/herdr/plugins/config/herdr-plugin-quota/config.toml`)
+
+If none is available, `setup` seeds `config.toml`, reports the missing prerequisite, and exits non-zero; `refresh` reports the missing prerequisite, exits non-zero, avoids writing an empty `snapshot.json` when no data exists yet, and otherwise keeps prior readings marked stale along with any partial local results and `last_error`.
+
 ## Installation
 
 ```bash
 herdr plugin link /path/to/herdr-plugin-quota
+herdr plugin action invoke herdr-plugin-quota.setup
+```
+
+Or build with Nix (the packaged output omits `[[build]]` because the binary is already built):
+
+```bash
+herdr plugin link "$(nix build --no-link --print-out-paths)"
 herdr plugin action invoke herdr-plugin-quota.setup
 ```
 
